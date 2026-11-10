@@ -36,6 +36,9 @@ def base_parser(experiment):
     parser.add_argument("--chunk-size-mb", type=int, default=DEFAULT_CHUNK_SIZE_MB,
                         dest="chunk_size_mb",
                         help="Cluster-wide chunk size; the balancer is inert above it")
+    parser.add_argument("--first-rep", type=int, default=0, dest="first_rep",
+                        help="Number the profile's repetitions from here, to add more"
+                             " to an earlier campaign without repeating its seeds")
     parser.add_argument("--fresh", action="store_true",
                         help="Ignore rows already written and run every cell again")
     return parser

@@ -250,7 +250,7 @@ def main(argv=None):
     written = skipped = failed = 0
 
     for cell in cells(args.deployment):
-        for repetition in range(profile["reps"]):
+        for repetition in range(args.first_rep, args.first_rep + profile["reps"]):
             key = resume.cell_key({
                 "experiment": EXPERIMENT, "deployment": args.deployment,
                 "corpus": args.corpus, "operation_mode": OPERATION_MODE,

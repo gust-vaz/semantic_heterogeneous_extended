@@ -95,7 +95,7 @@ def main(argv=None):
     cell_setup.prepare(client, args.chunk_size_mb, BALANCER)
 
     for fraction in MISSING_FRACTIONS:
-        for repetition in range(profile["reps"]):
+        for repetition in range(args.first_rep, args.first_rep + profile["reps"]):
             key = resume.cell_key({
                 "experiment": EXPERIMENT, "deployment": args.deployment,
                 "corpus": args.corpus, "operation_mode": "preprocess",

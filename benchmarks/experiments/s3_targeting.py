@@ -120,7 +120,7 @@ def main(argv=None):
         field = FIELDS[role]
         wanted = [(mix, repetition)
                   for mix in ("targeted", "broadcast")
-                  for repetition in range(profile["reps"])
+                  for repetition in range(args.first_rep, args.first_rep + profile["reps"])
                   if resume.cell_key({
                       "experiment": EXPERIMENT, "deployment": args.deployment,
                       "corpus": args.corpus, "operation_mode": mode,

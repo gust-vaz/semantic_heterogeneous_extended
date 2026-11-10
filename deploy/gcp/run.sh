@@ -10,18 +10,20 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=/dev/null
 source "$HERE/config.env"
 
-usage() { echo "Usage: ./run.sh <sh1|sh4|sh7|sh8|rs3|rs5|single> [--experiment s1..s5|b1..b4] [--profile smoke] [--corpus synthetic|real|real_indexed] [--detach] [--dry-run]"; }
+usage() { echo "Usage: ./run.sh <sh1|sh4|sh7|sh8|rs3|rs5|single> [--experiment s1..s5|b1..b4] [--profile smoke] [--corpus synthetic|real|real_indexed] [--first-rep N] [--detach] [--dry-run]"; }
 DRY_RUN=0
 DETACH=0
 DEPLOYMENT=""
 EXPERIMENT=""
 PROFILE="smoke"
+FIRST_REP=0
 CORPUS="synthetic"
 while [ $# -gt 0 ]; do
   case "$1" in
     --experiment) EXPERIMENT="$2"; shift 2 ;;
     --profile) PROFILE="$2"; shift 2 ;;
     --corpus) CORPUS="$2"; shift 2 ;;
+    --first-rep) FIRST_REP="$2"; shift 2 ;;
     --detach) DETACH=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -101,7 +103,7 @@ if [ "$KIND" = shard ]; then
     BENCH_ROUTER_URI='${ROUTER}' \
     ${DOCKER_RUN} --network host -e BENCH_ROUTER_URI -e BENCH_GIT_SHA \
       -v \$PWD:/app -w /app mongo-runner:local \
-      python -m ${MODULE} --deployment ${DEPLOYMENT} --profile ${PROFILE} --corpus ${CORPUS} --out results"
+      python -m ${MODULE} --deployment ${DEPLOYMENT} --profile ${PROFILE} --corpus ${CORPUS} --first-rep ${FIRST_REP} --out results"
 elif [ "$KIND" = replicaset ]; then
   # Replica-set members run on their own VMs. The write URI names the whole set
   # (so writes follow an election); the read URIs are pinned to the secondaries,

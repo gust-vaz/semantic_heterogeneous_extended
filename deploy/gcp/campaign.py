@@ -158,6 +158,8 @@ class Campaign:
                 self.log(deployment, f"{experiment}: starting (attempt {attempts})")
                 self.required(deployment, "run.sh", deployment, "--experiment", experiment,
                               "--profile", self.args.profile, "--corpus", self.args.corpus,
+                              *(["--first-rep", str(self.args.first_rep)]
+                                if getattr(self.args, "first_rep", 0) else []),
                               "--detach")
             elif state[0] in ("exited", "dead"):
                 code = state[1] if len(state) > 1 else "?"
