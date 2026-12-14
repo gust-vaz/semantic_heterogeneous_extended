@@ -27,6 +27,7 @@ run() { if [ "$DRY_RUN" -eq 1 ]; then echo "+ $*"; else "$@"; fi; }
 delete_vpc() {
   local net="${NAME_PREFIX}-net"
   run gcloud compute firewall-rules delete "${net}-internal" "${net}-ssh" --quiet || true
+  run gcloud compute routers delete "${NAME_PREFIX}-router" --region="$GCP_REGION" --quiet || true
   run gcloud compute networks subnets delete "${net}-sub" --region="$GCP_REGION" --quiet || true
   run gcloud compute networks delete "$net" --quiet || true
 }

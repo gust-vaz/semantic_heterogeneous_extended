@@ -68,20 +68,17 @@ def test_config_rejects_an_unknown_deployment():
     assert "bogus" in done.stderr
 
 
-def test_member_machine_matches_e2_small_resources_without_bursting():
-    # e2-small is 2 shared vCPUs / 2 GB and bursts on CPU credits: over a long run
-    # its throughput stepped down mid-experiment (B1/B2 rep drift). e2-highcpu-2 is
-    # the same 2 vCPU / 2 GB with dedicated cores.
-    done = sourced('echo "$MEMBER_MACHINE"')
-    assert done.stdout.strip() == "e2-highcpu-2"
-
-
-def test_data_and_control_machines_of_the_b_series_are_not_shared_core():
-    # The shared-core families are the burstable ones.
-    burstable = {"e2-micro", "e2-small", "e2-medium", "f1-micro", "g1-small"}
-    for var in ("MEMBER_MACHINE", "CONTROL_MACHINE"):
+def test_data_vms_are_e2_highcpu_2():
+    # 2 dedicated vCPUs and 2 GB, for replica-set members and shards alike, so the
+    # B- and S-series measure on the same machine.
+    for var in ("MEMBER_MACHINE", "SHARD_MACHINE"):
         done = sourced(f'echo "${var}"')
-        assert done.stdout.strip() not in burstable, var
+        assert done.stdout.strip() == "e2-highcpu-2", var
+
+
+def test_control_vm_is_e2_standard_4():
+    done = sourced('echo "$CONTROL_MACHINE"')
+    assert done.stdout.strip() == "e2-standard-4"
 
 
 def test_bootstrap_member_is_strict_and_runs_the_member_compose():
@@ -161,7 +158,7 @@ def test_provision_dry_run_sh8_plans_eight_shards_and_one_control(tmp_path):
     out = done.stdout
     assert out.count("instances create") == 9          # 8 shard + 1 control
     assert "deployment=sh8" in out
-    assert out.count("--machine-type=e2-small") == 8
+    assert out.count("--machine-type=e2-highcpu-2") == 8
     assert out.count("--machine-type=e2-standard-4") == 1
     assert "firewall-rules create" in out
     assert "27017-27019" in out
@@ -173,12 +170,14 @@ def test_provision_dry_run_sh4_plans_four_shards(tmp_path):
     assert done.stdout.count("instances create") == 5
 
 
-def test_provision_dry_run_sh7_fits_the_eight_ip_trial_cap(tmp_path):
-    # 7 shards + 1 control = 8 VMs = 8 external IPs, the trial's IN_USE_ADDRESSES cap.
+def test_provision_dry_run_sh7_gives_only_the_control_an_external_ip(tmp_path):
+    # The region caps external IPs at 8: shards go without one and egress via Cloud NAT.
     done = run("provision.sh", "sh7", "--dry-run", env=with_fake_gcloud(tmp_path))
     assert done.returncode == 0, done.stderr
     assert done.stdout.count("instances create") == 8
-    assert done.stdout.count("--machine-type=e2-small") == 7
+    assert done.stdout.count("--machine-type=e2-highcpu-2") == 7
+    assert done.stdout.count("--no-address") == 7
+    assert "routers nats create" in done.stdout
 
 
 def test_provision_refuses_an_unknown_deployment(tmp_path):

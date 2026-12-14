@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a whole cloud campaign, as many clusters at once as the external IP quota allows.
+"""Run a whole cloud campaign, as many clusters at once as the IP and E2 vCPU quotas allow.
 
 Experiments run detached on each control VM, so a dead laptop or a dropped SSH session
 loses nothing. Every finished step is recorded under <results>/.state, and running this
@@ -16,6 +16,12 @@ import time
 from datetime import datetime
 
 IP_BUDGET = 8
+#: Cloud NAT takes one external address; data VMs have none, so a cluster costs one IP.
+NAT_IPS = 1
+#: E2 vCPUs per VM. Re-read from the region's E2_CPUS quota while the campaign runs.
+CONTROL_CPUS, DATA_CPUS = 4, 2
+CPU_BUDGET_DEFAULT = 24
+QUOTA_EVERY_S = 300
 #: Ordered so short clusters surface a problem before the long ones are paid for.
 BSERIES = ["b1", "b2", "b3", "b4"]
 SSERIES = ["s1", "s3", "s4", "s5"]   # s2 rides along with s1
@@ -48,18 +54,41 @@ def select_plan(deployments, experiments):
 
 
 def ips(deployment):
-    return DATA_VMS[deployment] + 1
+    """External IPs a cluster holds: only its control VM has one."""
+    return 1
 
 
-def fitting(pending, running):
+def cpus(deployment):
+    return CONTROL_CPUS + DATA_CPUS * DATA_VMS[deployment]
+
+
+def fitting(pending, running, cpu_budget=CPU_BUDGET_DEFAULT):
     """Which pending deployments to start now, earlier in the plan first."""
-    free = IP_BUDGET - sum(ips(name) for name in running)
+    free_ips = IP_BUDGET - NAT_IPS - sum(ips(name) for name in running)
+    free_cpus = cpu_budget - sum(cpus(name) for name in running)
     chosen = []
     for name in pending:
-        if ips(name) <= free:
+        if ips(name) <= free_ips and cpus(name) <= free_cpus:
             chosen.append(name)
-            free -= ips(name)
+            free_ips -= ips(name)
+            free_cpus -= cpus(name)
     return chosen
+
+
+def e2_cpu_quota(region="us-central1"):
+    """The region's E2_CPUS limit, or the default when gcloud cannot say."""
+    try:
+        out = subprocess.run(
+            ["gcloud", "compute", "regions", "describe", region, "--flatten=quotas[]",
+             "--format=csv[no-heading](quotas.metric,quotas.limit)"],
+            capture_output=True, text=True, timeout=60).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return CPU_BUDGET_DEFAULT
+    for line in out.splitlines():
+        metric, _, limit = line.partition(",")
+        if metric == "E2_CPUS" and limit:
+            return int(float(limit))
+    return CPU_BUDGET_DEFAULT
 
 
 class Campaign:
@@ -122,7 +151,7 @@ class Campaign:
     def repin_ssh(self):
         """The firewall admits one public IP, and a laptop's can change mid-campaign."""
         try:
-            ip = subprocess.run(["curl", "-s", "--max-time", "10", "ifconfig.me"],
+            ip = subprocess.run(["curl", "-4", "-s", "--max-time", "10", "ifconfig.me"],
                                 capture_output=True, text=True).stdout.strip()
             if ip:
                 subprocess.run(["gcloud", "compute", "firewall-rules", "update", "mellow-net-ssh",
@@ -130,18 +159,26 @@ class Campaign:
         except OSError:
             pass
 
+    def data_ips(self, deployment):
+        result = subprocess.run(
+            ["gcloud", "compute", "instances", "list",
+             f"--filter=labels.deployment={deployment} AND labels.role={ROLE[deployment]}",
+             "--format=value(networkInterfaces[0].networkIP)"],
+            capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        return result.stdout.split()
+
     def wait_for_boot(self, deployment, control):
-        vms = [f"mellow-{deployment}-{ROLE[deployment]}{i}"
-               for i in range(1, DATA_VMS[deployment] + 1)]
+        # Data VMs have no external IP, so they are probed from the control VM:
+        # ready once each one's mongod accepts connections on its private IP.
+        port = 27018 if ROLE[deployment] == "shard" else 27017
         started = time.time()
         while True:
-            ok, _ = self.ssh(control, "docker image inspect mongo-runner:local >/dev/null 2>&1")
-            ready = ok
-            for vm in vms:
-                if not ready:
-                    break
-                ok, out = self.ssh(vm, "docker ps -q")
-                ready = ok and bool(out)
+            ips_ = self.data_ips(deployment)
+            probe = " && ".join(f"timeout 3 bash -c '</dev/tcp/{ip}/{port}'" for ip in ips_)
+            ready = len(ips_) == DATA_VMS[deployment]
+            if ready:
+                ok, _ = self.ssh(control, "docker image inspect mongo-runner:local >/dev/null 2>&1 && " + probe)
+                ready = ok
             if ready:
                 return
             if time.time() - started > BOOT_LIMIT_S:
@@ -176,6 +213,8 @@ class Campaign:
                 self.log(deployment, f"{experiment}: starting (attempt {attempts})")
                 self.required(deployment, "run.sh", deployment, "--experiment", experiment,
                               "--profile", self.args.profile, "--corpus", self.args.corpus,
+                              *(["--first-rep", str(self.args.first_rep)]
+                                if getattr(self.args, "first_rep", 0) else []),
                               "--detach")
             elif state[0] in ("exited", "dead"):
                 code = state[1] if len(state) > 1 else "?"
@@ -210,6 +249,15 @@ class Campaign:
                           f"sudo git -C /opt/mellow/repo fetch -q origin && "
                           f"sudo git -C /opt/mellow/repo checkout -q {self.args.sha}")
 
+    def record_machines(self, deployment):
+        """The VM types this cluster ran on, kept beside its results."""
+        result = subprocess.run(
+            ["gcloud", "compute", "instances", "list", f"--filter=labels.deployment={deployment}",
+             "--format=table(name,machineType.basename(),status,networkInterfaces[0].accessConfigs[0].natIP)"],
+            capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        with open(os.path.join(self.state_dir, f"{deployment}.machines.txt"), "w") as handle:
+            handle.write(result.stdout)
+
     def run_cluster(self, deployment):
         control = f"mellow-{deployment}-control"
         if not self.done(deployment, "provisioned"):
@@ -226,6 +274,7 @@ class Campaign:
             elif deployment.startswith("sh"):
                 self.required(deployment, "init-cluster.sh", deployment)
             self.mark(deployment, "ready")
+            self.record_machines(deployment)
         # Again on a resume, which may name a newer commit. A running experiment has
         # already imported its code, and its rows keep the sha it was started with.
         self.pin_code(deployment, control)
@@ -258,11 +307,18 @@ class Campaign:
     def run(self):
         pending = [name for name in self.plan if not (self.done(name, "finished") or self.done(name, "failed"))]
         running = {}
+        cpu_budget, quota_at = e2_cpu_quota(), time.time()
+        self.log("campaign", f"E2 vCPU budget {cpu_budget}, IP budget {IP_BUDGET - NAT_IPS}")
         while pending or running:
             for name, thread in list(running.items()):
                 if not thread.is_alive():
                     del running[name]
-            for name in fitting(pending, list(running)):
+            if time.time() - quota_at > QUOTA_EVERY_S:
+                fresh, quota_at = e2_cpu_quota(), time.time()
+                if fresh != cpu_budget:
+                    self.log("campaign", f"E2 vCPU budget now {fresh}")
+                    cpu_budget = fresh
+            for name in fitting(pending, list(running), cpu_budget):
                 pending.remove(name)
                 running[name] = threading.Thread(target=self.guarded, args=(name,), daemon=True)
                 running[name].start()
@@ -283,6 +339,8 @@ def main():
     parser.add_argument("--scripts", default=os.path.dirname(os.path.abspath(__file__)))
     parser.add_argument("--profile", default="medium")
     parser.add_argument("--corpus", default="synthetic")
+    parser.add_argument("--first-rep", type=int, default=0, dest="first_rep",
+                        help="Sharded runs only: number repetitions from here")
     parser.add_argument("--deployments", type=lambda text: text.split(","), default=None,
                         help="Comma-separated clusters to run (default: the whole plan)")
     parser.add_argument("--experiments", type=lambda text: text.split(","), default=None,

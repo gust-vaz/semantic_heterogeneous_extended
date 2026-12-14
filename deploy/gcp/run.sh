@@ -4,24 +4,26 @@
 # deployments (sh*) run an S-series module against the control VM's local router;
 # replica-set deployments (rs*) run a B-series module against the member VMs, with
 # the primary and secondaries passed through the harness's URI overrides.
-# --corpus real first uploads the git-ignored DATASUS dataset to the control VM.
+# A real corpus is first uploaded to the control VM if its clone lacks the dataset.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # shellcheck source=/dev/null
 source "$HERE/config.env"
 
-usage() { echo "Usage: ./run.sh <sh1|sh4|sh7|sh8|rs3|rs5|single> [--experiment s1..s5|b1..b4] [--profile smoke] [--corpus synthetic|real|real_indexed|real_transition] [--detach] [--dry-run]"; }
+usage() { echo "Usage: ./run.sh <sh1|sh4|sh7|sh8|rs3|rs5|single> [--experiment s1..s5|b1..b4] [--profile smoke] [--corpus synthetic|real|real_indexed|real_transition] [--first-rep N] [--detach] [--dry-run]"; }
 DRY_RUN=0
 DETACH=0
 DEPLOYMENT=""
 EXPERIMENT=""
 PROFILE="smoke"
+FIRST_REP=0
 CORPUS="synthetic"
 while [ $# -gt 0 ]; do
   case "$1" in
     --experiment) EXPERIMENT="$2"; shift 2 ;;
     --profile) PROFILE="$2"; shift 2 ;;
     --corpus) CORPUS="$2"; shift 2 ;;
+    --first-rep) FIRST_REP="$2"; shift 2 ;;
     --detach) DETACH=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) usage; exit 0 ;;
@@ -54,6 +56,8 @@ case "$CORPUS" in
   synthetic|real|real_indexed|real_transition) ;;
   *) echo "Unknown corpus '$CORPUS' (synthetic|real|real_indexed|real_transition)" >&2; exit 2 ;;
 esac
+# Only when asked: code from before --first-rep existed rejects the flag.
+if [ "$FIRST_REP" -ne 0 ]; then FIRST_REP_ARG="--first-rep ${FIRST_REP}"; else FIRST_REP_ARG=""; fi
 # B4 sweeps the chain length it builds; the real corpus brings its own fixed
 # operations, so every cell would measure the same corpus. Refused before any
 # upload is paid for.
@@ -70,10 +74,10 @@ GIT_SHA="${BENCH_GIT_SHA:-$(git rev-parse --short HEAD 2>/dev/null || echo '')}"
 # whoever asked for that watches the container and brings the results back itself.
 if [ "$DETACH" -eq 1 ]; then DOCKER_RUN="docker run -d --name bench-${EXPERIMENT}"; else DOCKER_RUN="docker run --rm"; fi
 
-# The DATASUS dataset is git-ignored, so the VM's clone does not have it. It is
-# shipped once as a tarball (source CSVs + operations, ~50 MB compressed) into the
-# path the harness reads, relative to the repo; a VM that already has the
-# operations file is left alone. The clone is root-owned, hence sudo.
+# The repository tracks only the 1988-2003 DATASUS window, so a clone may lack the
+# files a real corpus needs. The local dataset is shipped once as a tarball (source
+# CSVs + operations) into the path the harness reads, relative to the repo; a VM
+# whose clone already has the operations file is left alone. The clone is root-owned, hence sudo.
 if [ "$CORPUS" != synthetic ]; then
   DATASET="dataset/MellowDB_experiments"
   if [ ! -d "$DATASET/source_data" ] || [ ! -d "$DATASET/semantic_operations" ]; then
@@ -101,7 +105,7 @@ if [ "$KIND" = shard ]; then
     BENCH_ROUTER_URI='${ROUTER}' \
     ${DOCKER_RUN} --network host -e BENCH_ROUTER_URI -e BENCH_GIT_SHA \
       -v \$PWD:/app -w /app mongo-runner:local \
-      python -m ${MODULE} --deployment ${DEPLOYMENT} --profile ${PROFILE} --corpus ${CORPUS} --out results"
+      python -m ${MODULE} --deployment ${DEPLOYMENT} --profile ${PROFILE} --corpus ${CORPUS} ${FIRST_REP_ARG} --out results"
 elif [ "$KIND" = replicaset ]; then
   # Replica-set members run on their own VMs. The write URI names the whole set
   # (so writes follow an election); the read URIs are pinned to the secondaries,

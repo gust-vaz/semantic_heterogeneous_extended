@@ -58,7 +58,7 @@ fi
 
 if [ -n "$DEPLOYMENT" ]; then
   nodes="$(data_count_for "$DEPLOYMENT")"
-  needed=$((4 + nodes * 2))   # e2-standard-4 control + e2-small data VMs (2 vCPU each)
+  needed=$((4 + nodes * 2))   # e2-standard-4 control + e2-highcpu-2 data VMs (2 vCPU each)
   quota="$(gcloud compute regions describe "$GCP_REGION" \
              --flatten="quotas[]" \
              --format="csv[no-heading](quotas.metric,quotas.limit)" 2>/dev/null \

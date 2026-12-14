@@ -8,9 +8,13 @@ campaign = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(campaign)
 
 
-def test_every_deployment_counts_its_control_vm():
-    assert {name: campaign.ips(name) for name in campaign.PLAN} == {
-        "rs5": 6, "single": 2, "rs3": 4, "sh1": 2, "sh4": 5, "sh7": 8}
+def test_only_the_control_vm_holds_an_external_ip():
+    assert {name: campaign.ips(name) for name in campaign.PLAN} == {name: 1 for name in campaign.PLAN}
+
+
+def test_every_deployment_counts_its_e2_vcpus():
+    assert {name: campaign.cpus(name) for name in campaign.PLAN} == {
+        "rs5": 14, "single": 6, "rs3": 10, "sh1": 6, "sh4": 12, "sh7": 18}
 
 
 def test_the_plan_runs_every_experiment_of_both_series():
@@ -21,16 +25,27 @@ def test_the_plan_runs_every_experiment_of_both_series():
 
 
 def test_starts_as_many_as_fit_in_plan_order():
+    # 24 E2 vCPUs: rs5 (14) + single (6) = 20; rs3 (10) no longer fits
     assert campaign.fitting(list(campaign.PLAN), []) == ["rs5", "single"]
 
 
 def test_a_small_deployment_fills_the_gap_a_large_one_cannot_use():
-    assert campaign.fitting(["rs3", "sh1", "sh4", "sh7"], ["rs5"]) == ["sh1"]
+    assert campaign.fitting(["sh7", "sh1"], ["sh4"]) == ["sh1"]   # sh7 (18) does not fit beside sh4 (12)
 
 
-def test_never_exceeds_the_ip_budget():
-    assert campaign.fitting(["sh7"], ["single"]) == []
+def test_never_exceeds_the_cpu_budget():
+    assert campaign.fitting(["sh7"], ["sh4"]) == []
     assert campaign.fitting(["sh1", "sh7"], ["sh4"]) == ["sh1"]
+    assert campaign.fitting(["sh7", "sh1"], []) == ["sh7", "sh1"]   # 18 + 6 = 24
+
+
+def test_a_larger_quota_runs_every_shard_cluster_at_once():
+    assert campaign.fitting(["sh1", "sh4", "sh7"], [], cpu_budget=36) == ["sh1", "sh4", "sh7"]
+
+
+def test_never_exceeds_the_ip_budget_left_after_the_nat():
+    many = ["sh1"] * 10
+    assert len(campaign.fitting(many, [], cpu_budget=1000)) == campaign.IP_BUDGET - campaign.NAT_IPS
 
 
 def test_the_largest_cluster_runs_alone_once_everything_else_is_done():
