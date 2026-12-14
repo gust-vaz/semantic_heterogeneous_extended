@@ -66,3 +66,14 @@ def test_run_survives_malformed_input(make_session, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "error" in out.lower()   # the bad query was reported, not crashed on
     assert "preprocess" in out      # the session survived and ran the next command
+
+
+def test_load_with_a_year_window_and_indexes_via_handle(make_session, tmp_path):
+    folder = tmp_path / "src"
+    folder.mkdir()
+    for year in (1987, 1990):
+        (folder / f"m_{year}.csv").write_text(f"cid,RefDate\nC{year},{year}-12-31\n", encoding="utf-8")
+    s = make_session("preprocess")
+    out = Repl(s).handle(f"load {folder} RefDate --years 1988-2003 --index cid")
+    assert out.startswith("loaded 1 file")
+    assert s.count({"cid": "C1990"}) == 1 and s.count({"cid": "C1987"}) == 0

@@ -32,7 +32,7 @@ def test_main_up_without_deployment_errors_cleanly(capsys):
 
 
 def test_parser_accepts_the_sharded_deployments():
-    for name in ("sh4", "sh8"):
+    for name in ("sh1", "sh4", "sh7", "sh8"):
         assert build_parser().parse_args(["up", "--deployment", name]).deployment == name
 
 
@@ -48,4 +48,49 @@ def test_up_without_deployment_lists_every_choice(capsys):
     from mellow_cli.__main__ import main
     assert main(["up"]) == 1
     err = capsys.readouterr().err
-    assert all(name in err for name in ("single", "rs3", "rs5", "sh4", "sh8")), err
+    assert all(name in err for name in ("single", "rs3", "rs5", "sh1", "sh4", "sh7", "sh8")), err
+
+
+def test_parser_reads_a_shard_key_in_either_dict_syntax():
+    from mellow_cli.repl import parse_dict
+    for text in ("{'cid': 'hashed'}", '{"cid": "hashed"}'):
+        args = build_parser().parse_args(["up", "--deployment", "sh7", "--shard-key", text])
+        assert parse_dict(args.shard_key) == {"cid": "hashed"}
+
+
+def test_the_shard_key_reaches_the_session(monkeypatch):
+    import mellow_cli.__main__ as cli
+    seen = {}
+    monkeypatch.setattr(cli, "MellowSession", lambda *a, **kw: seen.update(kw))
+    args = build_parser().parse_args(
+        ["status", "--mongo-uri", "mongodb://x:1", "--db", "d", "--shard-key", "{'_id': 'hashed'}"])
+    cli._make_session(args)
+    assert seen["shard_key"] == {"_id": "hashed"}
+
+
+def test_a_refused_session_is_an_error_message_not_a_traceback(monkeypatch, capsys):
+    import mellow_cli.__main__ as cli
+
+    def refuse(*a, **kw):
+        raise ValueError("a sharded cluster has no secondaries to read from")
+    monkeypatch.setattr(cli, "MellowSession", refuse)
+    rc = cli.main(["status", "--mongo-uri", "mongodb://x:1", "--db", "d", "--read-node", "27018"])
+    assert rc == 1
+    assert "no secondaries" in capsys.readouterr().err
+
+
+def test_load_passes_the_year_window_and_the_indexes(monkeypatch, capsys):
+    import mellow_cli.__main__ as cli
+    seen = {}
+
+    class FakeSession:
+        def load_csv(self, folder, **kw):
+            seen.update(kw, folder=folder)
+            return 16
+    monkeypatch.setattr(cli, "_make_session", lambda args: FakeSession())
+    rc = cli.main(["load", "--mongo-uri", "mongodb://x:1", "--db", "d", "src",
+                   "--years", "1988-2003", "--index", "cid,municipio,UF"])
+    assert rc == 0
+    assert seen == {"folder": "src", "date_field": "RefDate", "years": (1988, 2003),
+                    "index": ["cid", "municipio", "UF"]}
+    assert "16 file(s)" in capsys.readouterr().out

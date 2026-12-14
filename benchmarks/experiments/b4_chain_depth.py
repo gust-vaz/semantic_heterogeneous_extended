@@ -13,7 +13,8 @@ from benchmarks.harness.profiles import get_profile
 from benchmarks.harness.workload import run_workload
 
 EXPERIMENT = "b4"
-CHAIN_LENGTHS = [1, 5, 10, 25, 50]
+CHAIN_LENGTHS = [1, 5, 10]
+VALUE_DOMAIN = corpus_module.domain_for_chain(15)
 OPERATION_MODES = ["preprocess", "rewrite"]
 WRITE_CONCERN = "majority"
 
@@ -38,18 +39,26 @@ def main(argv=None):
     parser.add_argument("--chain-lengths", default=None,
                         help="Comma-separated chain lengths, e.g. 1,5,10")
     args = parser.parse_args(argv)
+    if args.corpus.startswith("real"):
+        # The real corpus brings its own fixed CID-9 -> CID-10 operations, so
+        # every chain length would build and measure the same corpus.
+        parser.error("b4 sweeps synthetic chain lengths; --corpus real has no chain to vary")
     profile = get_profile(args.profile, clients=args.clients, records=args.records)
 
     lengths = ([int(v) for v in args.chain_lengths.split(",")]
                if args.chain_lengths else CHAIN_LENGTHS)
 
-    # One domain for the whole sweep, sized for the longest chain. If the domain
-    # grew with chain_length, query selectivity would change alongside it and
-    # confound the very thing this experiment measures.
-    domain = corpus_module.domain_for_chain(max(lengths))
+    # One domain for the whole sweep. If the domain grew with chain_length, query
+    # selectivity would change alongside it and confound the very thing this
+    # experiment measures. Never smaller than a chain needs.
+    domain = max(VALUE_DOMAIN, corpus_module.domain_for_chain(max(lengths)))
 
     primary, _ = runner.resolve_endpoints(args.deployment)
     mongo_version = topology.server_version(primary)
+
+    # Rows name the corpus they measured, so they are never mixed with (or
+    # resumed against) rows from the earlier independent-operations corpus.
+    corpus_label = "synthetic_chained" if args.corpus == "synthetic" else args.corpus
 
     out_path = results.result_path(args.out, EXPERIMENT, args.profile)
     done = set() if args.fresh else resume.completed_cells(
@@ -62,7 +71,7 @@ def main(argv=None):
         pending = [repetition for repetition in range(profile["reps"])
                    if resume.cell_key(
                        {"experiment": EXPERIMENT, "deployment": args.deployment,
-                        "corpus": args.corpus, "operation_mode": operation_mode,
+                        "corpus": corpus_label, "operation_mode": operation_mode,
                         "chain_length": chain_length,
                         "repetition": repetition}, KEY_COLUMNS) not in done]
         skipped += profile["reps"] - len(pending)
@@ -77,7 +86,7 @@ def main(argv=None):
             args.corpus, primary_uri=primary, records=profile["records"],
             chain_length=chain_length, operation_mode=operation_mode,
             write_concern=WRITE_CONCERN, max_files=profile["real_max_files"],
-            domain=domain,
+            domain=domain, chained=True,
         )
         try:
             specs = runner.client_specs(
@@ -90,7 +99,7 @@ def main(argv=None):
                 row = runner.row_from(
                     result, experiment=EXPERIMENT, profile_name=args.profile,
                     profile=profile, deployment=args.deployment,
-                    corpus_kind=args.corpus, repetition=repetition,
+                    corpus_kind=corpus_label, repetition=repetition,
                     corpus_handle=handle, mongo_version=mongo_version,
                     read_target="primary", read_mode="split",
                     operation_mode=operation_mode, write_concern=WRITE_CONCERN,

@@ -61,6 +61,13 @@ DEPLOYMENTS = {
         "router": ("mongos", 27017),
         "shards": 8,
     },
+    "sh7": {
+        "compose": "docker-compose.shard7.yml",
+        "replica_set": None,
+        "nodes": [],
+        "router": ("mongos", 27017),
+        "shards": 7,
+    },
 }
 
 

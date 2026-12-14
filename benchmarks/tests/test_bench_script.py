@@ -23,6 +23,12 @@ def test_help_lists_every_experiment_and_exits_zero():
         assert token in done.stdout
 
 
+def test_help_lists_every_corpus():
+    out = subprocess.run(["bash", SCRIPT, "--help"], capture_output=True, text=True).stdout
+    for corpus in ["synthetic", "real", "real_indexed", "real_transition"]:
+        assert corpus in out
+
+
 def test_unknown_experiment_fails_with_a_clear_message():
     done = subprocess.run(["bash", SCRIPT, "b9"], capture_output=True, text=True)
     assert done.returncode != 0

@@ -1,0 +1,10 @@
+experiment,profile,deployment,nodes,corpus,repetition,operation_mode,write_concern,read_mode,read_target,clients,records,chain_length,mix,warmup_s,measure_s,ops,errors,error_rate,throughput_ops_s,mean_ms,p50_ms,p95_ms,p99_ms,read_p95_ms,write_p95_ms,setup_insert_s,setup_operations_s,started_at,git_sha,mongo_version,host_cpus,host_mem_gb
+b2,medium,rs3,3,synthetic,0,preprocess,1,split,primary,6,100000,0,write_only,10,40,28584,0,0.0,714.6,8.392,7.921,13.664,17.425,,13.664,9.178,0.0,2026-11-02T04:55:37,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,1,preprocess,1,split,primary,6,100000,0,write_only,10,40,28415,0,0.0,710.375,8.442,7.964,13.736,17.685,,13.736,9.126,0.0,2026-11-02T04:56:37,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,2,preprocess,1,split,primary,6,100000,0,write_only,10,40,28102,0,0.0,702.55,8.536,8.041,13.869,17.581,,13.869,9.167,0.0,2026-11-02T04:57:37,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,0,preprocess,majority,split,primary,6,100000,0,write_only,10,40,20864,0,0.0,521.6,11.504,11.061,15.466,19.123,,15.466,9.328,0.0,2026-11-02T04:58:38,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,1,preprocess,majority,split,primary,6,100000,0,write_only,10,40,21574,0,0.0,539.35,11.12,10.717,14.632,18.702,,14.632,9.12,0.0,2026-11-02T04:59:38,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,2,preprocess,majority,split,primary,6,100000,0,write_only,10,40,21221,0,0.0,530.525,11.306,10.915,14.998,18.467,,14.998,9.103,0.0,2026-11-02T05:00:38,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,0,preprocess,all,split,primary,6,100000,0,write_only,10,40,16717,0,0.0,417.925,14.351,13.791,18.658,27.41,,18.658,9.834,0.0,2026-11-02T05:01:38,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,1,preprocess,all,split,primary,6,100000,0,write_only,10,40,15877,0,0.0,396.925,15.11,13.967,20.326,44.43,,20.326,10.074,0.0,2026-11-02T05:02:39,11e8422,8.0.12,4,15.63
+b2,medium,rs3,3,synthetic,2,preprocess,all,split,primary,6,100000,0,write_only,10,40,16556,0,0.0,413.9,14.491,13.917,18.716,28.851,,18.716,10.047,0.0,2026-11-02T05:03:40,11e8422,8.0.12,4,15.63

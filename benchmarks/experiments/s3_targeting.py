@@ -21,7 +21,7 @@ from benchmarks.harness import shard_runner, topology
 from benchmarks.harness.profiles import get_profile
 from benchmarks.harness.workload import ClientSpec, run_workload
 from benchmarks.experiments.s1_operation_cost import (
-    FIELDS, chunks_needed, split_points,
+    chunks_needed, fields_for, split_points,
 )
 
 EXPERIMENT = "s3"
@@ -110,17 +110,17 @@ def main(argv=None):
     out_path = results.result_path(args.out, EXPERIMENT, args.profile)
     done = shard_runner.already_done(args, EXPERIMENT, KEY_COLUMNS)
     shard_count = topology.shard_count(args.deployment)
-    written = skipped = 0
+    written = skipped = failed = 0
 
     cell_setup.prepare(client, args.chunk_size_mb, BALANCER)
 
     for role, kind, mode in cells(args.deployment):
         matrix_cell = next(entry for entry in cell_setup.SHARD_KEY_MATRIX
                            if entry["role"] == role and entry["kind"] == kind)
-        field = FIELDS[role]
+        field = fields_for(args.corpus)[role]
         wanted = [(mix, repetition)
                   for mix in ("targeted", "broadcast")
-                  for repetition in range(profile["reps"])
+                  for repetition in range(args.first_rep, args.first_rep + profile["reps"])
                   if resume.cell_key({
                       "experiment": EXPERIMENT, "deployment": args.deployment,
                       "corpus": args.corpus, "operation_mode": mode,
@@ -193,11 +193,17 @@ def main(argv=None):
                     **shard_runner.summarize(result))
                 shard_runner.emit(out_path, row)
                 written += 1
+        except RuntimeError as exc:
+            ## The pre-flight guard refuses a cell it cannot measure. Skip it and
+            ## keep the campaign going rather than aborting every cell after it.
+            print(f"[{EXPERIMENT}] skipped (guard): {exc}", flush=True)
+            failed += len(wanted)
+            continue
         finally:
             corpus_module.drop_corpus(uri, handle)
 
     print(f"[{EXPERIMENT}] wrote {written} rows, skipped {skipped}, "
-          f"to {out_path}", flush=True)
+          f"{failed} failed the guard, to {out_path}", flush=True)
     return 0
 
 

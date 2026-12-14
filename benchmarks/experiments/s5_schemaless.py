@@ -12,7 +12,6 @@ it schemaless. This measures its price rather than leaving it implied.
 
 import sys
 import time
-from datetime import datetime
 
 from pymongo import MongoClient
 
@@ -21,6 +20,7 @@ from benchmarks.harness import corpus as corpus_module
 from benchmarks.harness import shard_runner, topology
 from benchmarks.harness.profiles import get_profile
 from benchmarks.experiments.s1_operation_cost import (
+    OPERATION_DATE,
     FIELDS, open_collection, pick_most_frequent_value,
 )
 
@@ -90,12 +90,12 @@ def main(argv=None):
     shard_count = topology.shard_count(args.deployment)
     field = FIELDS[SHARD_KEY["role"]]
     evolving = FIELDS["evolved"]
-    written = skipped = 0
+    written = skipped = failed = 0
 
     cell_setup.prepare(client, args.chunk_size_mb, BALANCER)
 
     for fraction in MISSING_FRACTIONS:
-        for repetition in range(profile["reps"]):
+        for repetition in range(args.first_rep, args.first_rep + profile["reps"]):
             key = resume.cell_key({
                 "experiment": EXPERIMENT, "deployment": args.deployment,
                 "corpus": args.corpus, "operation_mode": "preprocess",
@@ -132,7 +132,7 @@ def main(argv=None):
                 collection = open_collection(handle, uri)
                 started = time.time()
                 collection.execute_operation(
-                    "translation", datetime(2021, 1, 1),
+                    "translation", OPERATION_DATE,
                     {"fieldName": evolving, "oldValue": old_value,
                      "newValue": f"{old_value}__evolved"})
                 apply_s = time.time() - started
@@ -159,10 +159,17 @@ def main(argv=None):
                     mongo_version=mongo_version)
                 shard_runner.emit(out_path, row)
                 written += 1
+            except RuntimeError as exc:
+                ## The pre-flight guard refuses a cell it cannot measure. Skip it
+                ## and keep the campaign going rather than aborting the rest.
+                print(f"[{EXPERIMENT}] skipped (guard): {exc}", flush=True)
+                failed += 1
+                continue
             finally:
                 corpus_module.drop_corpus(uri, handle)
 
     print(f"[{EXPERIMENT}] wrote {written} rows, skipped {skipped} already done,"
+          f" {failed} failed the guard,"
           f" to {out_path}", flush=True)
     return 0
 

@@ -26,7 +26,7 @@ def base_parser(experiment):
                         choices=sorted(name for name in topology.DEPLOYMENTS
                                        if topology.is_sharded(name)))
     parser.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(PROFILES))
-    parser.add_argument("--corpus", default="synthetic", choices=["synthetic", "real"])
+    parser.add_argument("--corpus", default="synthetic", choices=["synthetic", "real", "real_indexed", "real_transition"])
     parser.add_argument("--out", default="results",
                         help="Output directory for result CSVs")
     parser.add_argument("--records", type=int, default=None,
@@ -36,6 +36,9 @@ def base_parser(experiment):
     parser.add_argument("--chunk-size-mb", type=int, default=DEFAULT_CHUNK_SIZE_MB,
                         dest="chunk_size_mb",
                         help="Cluster-wide chunk size; the balancer is inert above it")
+    parser.add_argument("--first-rep", type=int, default=0, dest="first_rep",
+                        help="Number the profile's repetitions from here, to add more"
+                             " to an earlier campaign without repeating its seeds")
     parser.add_argument("--fresh", action="store_true",
                         help="Ignore rows already written and run every cell again")
     return parser

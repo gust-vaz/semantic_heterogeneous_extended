@@ -90,7 +90,7 @@ class _FakeShardsCollection:
         return self._registered
 
 
-@pytest.mark.parametrize("name", ["sh4", "sh8"])
+@pytest.mark.parametrize("name", ["sh1", "sh4", "sh7", "sh8"])
 def test_primary_uri_sharded_is_the_router_port(name):
     # A router's hello has no 'primary' to read a port from.
     d = Deployment(name, runner=lambda *a, **k: None)
@@ -127,3 +127,10 @@ def test_up_runs_compose_up_for_sh8_against_a_real_file():
     d.up(wait=False)
     assert calls == [["docker", "compose", "-f", str(d.compose_path()), "up", "-d"]]
     assert d.compose_path().is_file()
+
+
+@pytest.mark.parametrize("name, shards", [("sh1", 1), ("sh4", 4), ("sh7", 7), ("sh8", 8)])
+def test_every_sharded_deployment_has_its_compose_file(name, shards):
+    d = Deployment(name, runner=lambda *a, **k: None)
+    assert d.compose_path().is_file()
+    assert d.config["shards"] == shards

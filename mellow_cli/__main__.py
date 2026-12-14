@@ -1,7 +1,7 @@
 import argparse
 import sys
 from datetime import datetime
-from mellow_cli.session import MellowSession
+from mellow_cli.session import MellowSession, parse_years
 from mellow_cli.deployment import DEPLOYMENTS, Deployment, node_uri
 from mellow_cli.repl import Repl, parse_dict
 
@@ -27,6 +27,8 @@ def _add_conn_args(p):
     p.add_argument("--mongo-uri")
     p.add_argument("--read-node", default=None)
     p.add_argument("--read-mode", default="split", choices=["split", "single_source"])
+    p.add_argument("--shard-key", default=None,
+                   help="sharded deployments: the collection's shard key, e.g. \"{'cid': 'hashed'}\"")
 
 
 def build_parser():
@@ -52,6 +54,10 @@ def build_parser():
     _add_conn_args(sp)
     sp.add_argument("folder")
     sp.add_argument("--date-field", default="RefDate")
+    sp.add_argument("--years", default=None,
+                    help="only the files of these years, e.g. 1988-2003 (the name's last _ part)")
+    sp.add_argument("--index", default="",
+                    help="comma-separated fields to index after loading, e.g. cid,municipio,UF")
 
     sp = sub.add_parser("operations")
     _add_conn_args(sp)
@@ -74,12 +80,21 @@ def build_parser():
 def _make_session(args):
     uri = resolve_mongo_uri(args.deployment, args.mongo_uri)
     read_uri = node_uri(args.read_node) if args.read_node else None
+    shard_key = parse_dict(args.shard_key) if args.shard_key else None
     return MellowSession(uri, args.db, collection=args.collection,
                          operation_mode=args.mode, write_concern=args.write_concern,
-                         read_uri=read_uri, read_mode=args.read_mode)
+                         read_uri=read_uri, read_mode=args.read_mode, shard_key=shard_key)
 
 
 def main(argv=None):
+    try:
+        return _main(argv)
+    except ValueError as error:   # e.g. --read-node against a sharded cluster
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+def _main(argv=None):
     args = build_parser().parse_args(argv)
     if args.command is None:
         print("error: nothing to connect to.\n"
@@ -109,8 +124,10 @@ def main(argv=None):
     elif args.command == "count":
         print(session.count(parse_dict(args.query)))
     elif args.command == "load":
-        session.load_csv(args.folder, date_field=args.date_field)
-        print("load complete")
+        loaded = session.load_csv(args.folder, date_field=args.date_field,
+                                  years=parse_years(args.years) if args.years else None,
+                                  index=[f for f in args.index.split(",") if f])
+        print(f"load complete: {loaded} file(s)")
     elif args.command == "operations":
         session.apply_operations_csv(args.file)
         print("operations applied")

@@ -18,6 +18,7 @@ DEPLOYMENTS=""
 KEEP_GOING=0
 FRESH=""
 CHUNK_SIZE_MB=""
+FIRST_REP=""
 CURRENT_COMPOSE=""
 
 usage() {
@@ -25,20 +26,23 @@ usage() {
 Usage: ./shard-bench.sh <experiment> [options]
 
 Experiments:
-  s1    Cost of applying a semantic operation  (default deployments: sh1,sh4,sh8)
-  s2    Cost of rebalancing afterwards         (rides along with s1)
-  s3    Targeted queries vs broadcast          (default deployments: sh1,sh4,sh8)
-  s4    Strategy crossover across scale        (default deployments: sh1,sh4,sh8)
-  s5    The price of being schemaless          (default deployments: sh1,sh4,sh8)
+  s1    Cost of applying a semantic operation  (default deployments: sh1,sh4,sh7)
+  s2    Cost of rebalancing afterwards         (written by s1's run; nothing to run alone)
+  s3    Targeted queries vs broadcast          (default deployments: sh1,sh4,sh7)
+  s4    Strategy crossover across scale        (default deployments: sh1,sh4,sh7)
+  s5    The price of being schemaless          (default deployments: sh1,sh4,sh7)
   all   Run s1, s3, s4 then s5 (s2 rides along with s1)
 
 Options:
   --profile <smoke|small|medium|full>
                                  Sizing profile (default: medium)
-  --deployments <csv>            Override the sweep, e.g. sh4,sh8
-  --corpus <synthetic|real>      Data source (default: synthetic)
+  --deployments <csv>            Override the sweep: sh1, sh4, sh7 or sh8, e.g. sh4,sh8
+  --corpus <synthetic|real|real_indexed|real_transition>
+                                 Data source (default: synthetic)
   --out <dir>                    Output directory (default: results)
   --chunk-size-mb <n>            Cluster-wide chunk size (default: 1)
+  --first-rep <n>                Number repetitions from n (default: 0), to add
+                                 repetitions to an earlier run without colliding
   --keep-going                   Continue the sweep after a failing cell
   --fresh                        Re-run cells that already have rows
   -h, --help                     Show this help
@@ -49,6 +53,7 @@ compose_file_for() {
   case "$1" in
     sh1) echo "docker-compose.shard1.yml" ;;
     sh4) echo "docker-compose.shard4.yml" ;;
+    sh7) echo "docker-compose.shard7.yml" ;;
     sh8) echo "docker-compose.shard8.yml" ;;
     *)   echo "Unknown deployment '$1'" >&2; return 1 ;;
   esac
@@ -67,7 +72,7 @@ module_for() {
 
 default_deployments_for() {
   case "$1" in
-    s1|s2|s3|s4|s5) echo "sh1,sh4,sh8" ;;
+    s1|s2|s3|s4|s5) echo "sh1,sh4,sh7" ;;
     *)  echo "Unknown experiment '$1'" >&2; return 1 ;;
   esac
 }
@@ -117,6 +122,7 @@ run_cell() {
       --corpus "$CORPUS" \
       --out "$OUT_DIR" \
       ${CHUNK_SIZE_MB:+--chunk-size-mb "$CHUNK_SIZE_MB"} \
+      ${FIRST_REP:+--first-rep "$FIRST_REP"} \
       ${FRESH:+$FRESH} || status=$?
 
   teardown
@@ -154,6 +160,7 @@ while [ $# -gt 0 ]; do
     --keep-going)  KEEP_GOING=1; shift ;;
     --fresh)         FRESH="--fresh"; shift ;;
     --chunk-size-mb) CHUNK_SIZE_MB="$2"; shift 2 ;;
+    --first-rep)     FIRST_REP="$2"; shift 2 ;;
     -h|--help)     usage; exit 0 ;;
     *)             echo "Unknown option '$1'" >&2; usage >&2; exit 2 ;;
   esac
@@ -173,6 +180,14 @@ case "$OUT_DIR" in
     exit 2
     ;;
 esac
+
+# s2 has no sweep of its own: its rows are written by s1's run, on s1's cells.
+# Running it alone would bring every cluster up and down and measure nothing.
+if [ "$EXPERIMENT" = "s2" ]; then
+  echo "s2 rides along with s1: its rows are written by './shard-bench.sh s1'." >&2
+  echo "Nothing to run on its own." >&2
+  exit 0
+fi
 
 if [ "$EXPERIMENT" = "all" ]; then
   EXPERIMENTS="s1 s3 s4 s5"

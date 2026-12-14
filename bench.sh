@@ -29,7 +29,8 @@ Options:
   --profile <smoke|small|medium|full>
                                  Sizing profile (default: medium)
   --deployments <csv>            Override the sweep, e.g. single,rs3
-  --corpus <synthetic|real>      Data source (default: synthetic)
+  --corpus <synthetic|real|real_indexed|real_transition>
+                                 Data source (default: synthetic)
   --out <dir>                    Output directory (default: results)
   --keep-going                   Continue the sweep after a failing cell
   --fresh                        Re-run cells that already have rows
