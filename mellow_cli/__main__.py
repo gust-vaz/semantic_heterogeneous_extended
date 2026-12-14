@@ -27,6 +27,8 @@ def _add_conn_args(p):
     p.add_argument("--mongo-uri")
     p.add_argument("--read-node", default=None)
     p.add_argument("--read-mode", default="split", choices=["split", "single_source"])
+    p.add_argument("--shard-key", default=None,
+                   help="sharded deployments: the collection's shard key, e.g. \"{'cid': 'hashed'}\"")
 
 
 def build_parser():
@@ -74,12 +76,21 @@ def build_parser():
 def _make_session(args):
     uri = resolve_mongo_uri(args.deployment, args.mongo_uri)
     read_uri = node_uri(args.read_node) if args.read_node else None
+    shard_key = parse_dict(args.shard_key) if args.shard_key else None
     return MellowSession(uri, args.db, collection=args.collection,
                          operation_mode=args.mode, write_concern=args.write_concern,
-                         read_uri=read_uri, read_mode=args.read_mode)
+                         read_uri=read_uri, read_mode=args.read_mode, shard_key=shard_key)
 
 
 def main(argv=None):
+    try:
+        return _main(argv)
+    except ValueError as error:   # e.g. --read-node against a sharded cluster
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+def _main(argv=None):
     args = build_parser().parse_args(argv)
     if args.command is None:
         print("error: nothing to connect to.\n"

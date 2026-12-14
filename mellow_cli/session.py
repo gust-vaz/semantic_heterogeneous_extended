@@ -1,5 +1,9 @@
 from datetime import datetime
-from semantic_heterogeneous_database import BasicCollection
+from semantic_heterogeneous_database import BasicCollection, sharding
+
+
+READ_NODE_ON_CLUSTER = ("a sharded cluster has no secondaries to read from: "
+                        "read-node applies to replica sets only")
 
 
 class MellowSession:
@@ -7,7 +11,7 @@ class MellowSession:
 
     def __init__(self, mongo_uri, db, collection="records",
                  operation_mode="preprocess", write_concern="majority",
-                 read_uri=None, read_mode="split"):
+                 read_uri=None, read_mode="split", shard_key=None):
         self.mongo_uri = mongo_uri
         self.db = db
         self.collection_name = collection
@@ -18,7 +22,13 @@ class MellowSession:
         self._collection = BasicCollection(
             db, collection, mongo_uri, operation_mode,
             write_concern=write_concern, read_uri=read_uri, read_mode=read_mode,
+            shard_key=shard_key,
         )
+        if read_uri is not None and self._on_cluster():
+            raise ValueError(READ_NODE_ON_CLUSTER)
+        # What the raw collection is really sharded on: the key passed, or the one an
+        # earlier run set (the library discovers it). None off a cluster.
+        self.shard_key = getattr(self._collection.collection, "_shard_key", None)
 
     def insert(self, json_string, valid_from):
         self._collection.insert_one(json_string, valid_from)
@@ -41,7 +51,12 @@ class MellowSession:
     def drop(self):
         self._collection.collection.client.drop_database(self.db)
 
+    def _on_cluster(self):
+        return sharding.is_mongos(self._collection.collection.client)
+
     def set_read_node(self, node, mode="split"):
+        if self._on_cluster():
+            raise ValueError(READ_NODE_ON_CLUSTER)
         if node == "primary":
             self._collection.set_read_source(None, mode)
             self.read_node = "primary"
@@ -67,4 +82,5 @@ class MellowSession:
             "write_concern": self.write_concern,
             "read_node": self.read_node,
             "read_mode": self.read_mode,
+            "shard_key": self.shard_key,
         }
