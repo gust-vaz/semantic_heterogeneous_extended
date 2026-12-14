@@ -18,6 +18,7 @@ DEPLOYMENTS=""
 KEEP_GOING=0
 FRESH=""
 CHUNK_SIZE_MB=""
+FIRST_REP=""
 CURRENT_COMPOSE=""
 
 usage() {
@@ -40,6 +41,8 @@ Options:
                                  Data source (default: synthetic)
   --out <dir>                    Output directory (default: results)
   --chunk-size-mb <n>            Cluster-wide chunk size (default: 1)
+  --first-rep <n>                Number repetitions from n (default: 0), to add
+                                 repetitions to an earlier run without colliding
   --keep-going                   Continue the sweep after a failing cell
   --fresh                        Re-run cells that already have rows
   -h, --help                     Show this help
@@ -119,6 +122,7 @@ run_cell() {
       --corpus "$CORPUS" \
       --out "$OUT_DIR" \
       ${CHUNK_SIZE_MB:+--chunk-size-mb "$CHUNK_SIZE_MB"} \
+      ${FIRST_REP:+--first-rep "$FIRST_REP"} \
       ${FRESH:+$FRESH} || status=$?
 
   teardown
@@ -156,6 +160,7 @@ while [ $# -gt 0 ]; do
     --keep-going)  KEEP_GOING=1; shift ;;
     --fresh)         FRESH="--fresh"; shift ;;
     --chunk-size-mb) CHUNK_SIZE_MB="$2"; shift 2 ;;
+    --first-rep)     FIRST_REP="$2"; shift 2 ;;
     -h|--help)     usage; exit 0 ;;
     *)             echo "Unknown option '$1'" >&2; usage >&2; exit 2 ;;
   esac

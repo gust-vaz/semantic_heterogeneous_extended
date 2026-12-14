@@ -182,6 +182,7 @@ hashes.
 | Option | Default | Meaning |
 |--------|---------|---------|
 | `--chunk-size-mb <n>` | `1` | Cluster-wide chunk size |
+| `--first-rep <n>` | `0` | Number repetitions from `n`, to add repetitions to an earlier run: cells resume by repetition, so new numbers run instead of being skipped |
 
 **1 MB is an experimental condition, not a production default.** MongoDB's built-in 128 MB
 makes the balancer inert at any corpus size this campaign can afford — a measured run of

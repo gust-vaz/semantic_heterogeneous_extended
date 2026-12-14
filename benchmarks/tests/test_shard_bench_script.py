@@ -103,3 +103,8 @@ def test_script_checks_for_docker_before_running_anything():
 
 def test_script_passes_the_git_sha_into_the_container():
     assert "BENCH_GIT_SHA" in _read()
+
+
+def test_first_rep_is_offered_and_passed_to_the_experiment():
+    assert "--first-rep" in _run("--help").stdout
+    assert '${FIRST_REP:+--first-rep "$FIRST_REP"}' in _read()
