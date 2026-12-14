@@ -1,0 +1,4 @@
+experiment,profile,deployment,nodes,corpus,repetition,operation_mode,write_concern,read_mode,read_target,clients,records,chain_length,mix,warmup_s,measure_s,ops,errors,error_rate,throughput_ops_s,mean_ms,p50_ms,p95_ms,p99_ms,read_p95_ms,write_p95_ms,setup_insert_s,setup_operations_s,started_at,git_sha,mongo_version,host_cpus,host_mem_gb
+b1,medium,single,1,synthetic,0,preprocess,majority,split,primary,6,100000,5,read_only,10,40,380,0,0.0,9.5,628.706,629.385,892.487,981.608,892.487,,8.919,7.515,2026-11-02T03:15:31,a44e97c,8.0.12,4,15.63
+b1,medium,single,1,synthetic,1,preprocess,majority,split,primary,6,100000,5,read_only,10,40,239,0,0.0,5.975,1004.334,1010.316,1216.232,1271.312,1216.232,,8.919,7.515,2026-11-02T03:16:22,a44e97c,8.0.12,4,15.63
+b1,medium,single,1,synthetic,2,preprocess,majority,split,primary,6,100000,5,read_only,10,40,338,0,0.0,8.45,698.993,695.724,985.864,1117.556,985.864,,8.919,7.515,2026-11-02T03:17:12,a44e97c,8.0.12,4,15.63

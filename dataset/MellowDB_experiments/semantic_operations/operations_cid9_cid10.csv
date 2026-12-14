@@ -1,0 +1,221 @@
+from;to;type;valid_from;field
+.. E471 Acidentes de trânsito de veículos a motor;104 Acidentes de transporte;grouping;1996-01-01;cid
+.. E521 Afogamento e submersão acidentais;106 Afogamento e submersões acidentais;translation;1996-01-01;cid
+.. E525 Alimentos e objet causand obstr.trat resp.;113 Todas as outras causas externas;grouping;1996-01-01;cid
+.. E526 Acidentes causados pela corrente elétrica;113 Todas as outras causas externas;grouping;1996-01-01;cid
+01 Doenças infecciosas intestinais;001 Doenças infecciosas intestinais;translation;1996-01-01;cid
+010 Cólera;002 Cólera;translation;1996-01-01;cid
+011 Febre tifóide e paratifóide;004.1 Febres tifóide e paratifóide;translation;1996-01-01;cid
+012 Shiguelose;004 Outras doenças infecciosas intestinais;grouping;1996-01-01;cid
+013 Intoxicações alimentares;004 Outras doenças infecciosas intestinais;grouping;1996-01-01;cid
+014 Amebíase;004 Outras doenças infecciosas intestinais;grouping;1996-01-01;cid
+015 Infecções intest.dev.a outr.microorg.espec.;004 Outras doenças infecciosas intestinais;grouping;1996-01-01;cid
+016 Infecções intestinais mal definidas;004 Outras doenças infecciosas intestinais;grouping;1996-01-01;cid
+02 Tuberculose;005-006 Tuberculose;translation;1996-01-01;cid
+020 Tuberculose pulmonar;005 Tuberculose respiratória;grouping;1996-01-01;cid
+021 Outras tuberculoses respiratórias;005 Tuberculose respiratória;grouping;1996-01-01;cid
+022 Tuberculose meninges e sist nerv central;006 Outras tuberculoses;grouping;1996-01-01;cid
+026 Tuberculose miliar;006 Outras tuberculoses;grouping;1996-01-01;cid
+03 Outras doenças bacterianas;015 Infecções com transmissão predom sexual;ungrouping;1996-01-01;cid
+03 Outras doenças bacterianas;007-015 Outras doenças bacterianas;ungrouping;1996-01-01;cid
+030 Peste;007 Peste;translation;1996-01-01;cid
+032 Hanseníase;009 Hanseníase;translation;1996-01-01;cid
+033 Difteria;011 Difteria;translation;1996-01-01;cid
+034 Coqueluche;012 Coqueluche;translation;1996-01-01;cid
+035 Angina estreptocóc,escarlatina e erisipelas;007-015 Outras doenças bacterianas;grouping;1996-01-01;cid
+036 Infecção meningocócica;013 Infecção meningocócica;translation;1996-01-01;cid
+037 Tétano;010 Tétano;translation;1996-01-01;cid
+038 Septicemia;014 Septicemia;translation;1996-01-01;cid
+04 Doenças virais;023 Doen p/vírus da imunodefic humana (HIV);ungrouping;1996-01-01;cid
+04 Doenças virais;018 Dengue;ungrouping;1996-01-01;cid
+04 Doenças virais;016-023 Doenças virais;ungrouping;1996-01-01;cid
+040 Poliomielite aguda;016 Poliomelite aguda;translation;1996-01-01;cid
+042 Sarampo;021 Sarampo;translation;1996-01-01;cid
+044 Febre amarela;019 Febre amarela;translation;1996-01-01;cid
+045 Encefalite transmitida por artrópodes;020 Out febres p/arbovírus e febr hemor virais;grouping;1996-01-01;cid
+046 Hepatite por vírus;022 Hepatite viral;translation;1996-01-01;cid
+047 Raiva;017 Raiva;translation;1996-01-01;cid
+05 Rickettsioses e outr.doenças transm.artrópodes;027 Toxoplasmose;ungrouping;1996-01-01;cid
+05 Rickettsioses e outr.doenças transm.artrópodes;024-027 Doenças transmitidas por protozoários;ungrouping;1996-01-01;cid
+052 Malária;024 Malária;translation;1996-01-01;cid
+053 Leishmaniose;025 Leishmaniose;translation;1996-01-01;cid
+054 Tripanossomíase;026 Doença de Chagas;translation;1996-01-01;cid
+072 Esquistossomíase;028 Esquistossomose;translation;1996-01-01;cid
+079.0 Leptospirose;008 Leptospirose;translation;1996-01-01;cid
+08-14 Neoplasmas malignos;036 Neopl malig do fígado e vias bil intrahepát;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;046 Neoplasia maligna da bexiga;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;047 Neopl malig mening,encéf e out partes SNC;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;048 Linfoma não-Hodgkin;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;049 Mieloma mult e neopl malig de plasmócitos;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;040 Neoplasia maligna da pele;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;044 Neoplasia maligna do ovário;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;052 Restante de neoplasias malignas;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;050 Leucemia;ungrouping;1996-01-01;cid
+08-14 Neoplasmas malignos;032-052 NEOPLASIAS;ungrouping;1996-01-01;cid
+090 Neoplasma maligno do esôfago;033 Neoplasia maligna do esôfago;translation;1996-01-01;cid
+091 Neoplasma maligno do estômago;034 Neoplasia maligna do estômago;translation;1996-01-01;cid
+093 Neoplasma maligno do cólon;035 Neoplasia maligna do cólon,reto e ânus;grouping;1996-01-01;cid
+094 Neopl malig reto,junção reto-sigmóide,ânus;035 Neoplasia maligna do cólon,reto e ânus;grouping;1996-01-01;cid
+096 Neoplasma maligno do pâncreas;037 Neoplasia maligna do pâncreas;translation;1996-01-01;cid
+100 Neoplasma maligno da laringe;038 Neoplasia maligna da laringe;translation;1996-01-01;cid
+101 Neopl malig traquéia, brônquios e pulmão;039 Neopl malig da traquéia,brônquios e pulmões;translation;1996-01-01;cid
+113 Neoplasma maligno da mama feminina;041 Neoplasia maligna da mama;translation;1996-01-01;cid
+120 Neoplasma maligno do colo do útero;042 Neoplasia maligna do colo do útero;translation;1996-01-01;cid
+122 Neopl malig útero,outr.localiz.e não espec.;043 Neopl malig de corpo e partes n/esp útero;translation;1996-01-01;cid
+124 Neoplasma maligno da próstata;045 Neoplasia maligna da próstata;translation;1996-01-01;cid
+141 Leucemia;050 Leucemia;translation;1996-01-01;cid
+15-17 Neopl.benig,carcin.in situ,outr.neopl.n/esp.;032-052 NEOPLASIAS;grouping;1996-01-01;cid
+152 Neoplasma benigno do útero;051 Neoplasias in situ, benig, comport incert;grouping;1996-01-01;cid
+18 Doenças endócr.e metabólic.e transt.imunitários;053-054 D SANGUE E ORG HEMAT E ALGUNS TRANS IMUNIT;ungrouping;1996-01-01;cid
+18 Doenças endócr.e metabólic.e transt.imunitários;055-057 D ENDÓCRINAS, NUTRICIONAIS E METABÓLICAS;ungrouping;1996-01-01;cid
+180 Transtornos da glândula tireóide;057 Rest doenças endócr, nutricion e metabólicas;grouping;1996-01-01;cid
+181 Diabetes mellitus;055 Diabetes mellitus;translation;1996-01-01;cid
+19 Deficiências nutricionais;055-057 D ENDÓCRINAS, NUTRICIONAIS E METABÓLICAS;grouping;1996-01-01;cid
+191 Marasmo nutricional;056 Desnutrição;translation;1996-01-01;cid
+192 Outr form de desnutrição protéico-calórica;057 Rest doenças endócr, nutricion e metabólicas;grouping;1996-01-01;cid
+20 Doenças do sangue e dos órgãos hematopoéticos;053-054 D SANGUE E ORG HEMAT E ALGUNS TRANS IMUNIT;grouping;1996-01-01;cid
+200 Anemias;053 Anemias;translation;1996-01-01;cid
+21 Transtornos mentais;058-059 TRANSTORNOS MENTAIS E COMPORTAMENTAIS;ungrouping;1996-01-01;cid
+215 Síndrome da dependência do álcool;058.1 Trans ment e comport devid uso álcool;translation;1996-01-01;cid
+21 Transtornos mentais;059 Rest transtornos mentais e comportamentais;ungrouping;1996-01-01;cid
+21 Transtornos mentais;058 Transt ment e comport uso subst psicoativas;ungrouping;1996-01-01;cid
+22-24 Doenças sistema nervoso e órgãos sentidos;063 Restante das doenças do sistema nervoso;ungrouping;1996-01-01;cid
+22-24 Doenças sistema nervoso e órgãos sentidos;061 Doença de Alzheimer;ungrouping;1996-01-01;cid
+220 Meningite;060 Meningite;translation;1996-01-01;cid
+225 Epilepsia;062 Epilepsia;translation;1996-01-01;cid
+240 Otite média e mastoidite;063 Restante das doenças do sistema nervoso;grouping;1996-01-01;cid
+25 Febre reumática e doença reumática do coração;066 Febre reumát aguda e doen reum crôn coração;grouping;1996-01-01;cid
+250 Febre reumática ativa;066 Febre reumát aguda e doen reum crôn coração;grouping;1996-01-01;cid
+251 Doença reumática crônica do coração;066 Febre reumát aguda e doen reum crôn coração;grouping;1996-01-01;cid
+26 Doença hipertensiva;067 Doenças hipertensivas;translation;1996-01-01;cid
+27 Doença isquêmica do coração;068 Doenças isquêmicas do coração;translation;1996-01-01;cid
+270 Infarto agudo do miocárdio;068.1 Infarto agudo do miocárdio;translation;1996-01-01;cid
+28 Doenças circ.pulmonar,outr.form.doenças coração;072 Rest doenças do aparelho circulatório;ungrouping;1996-01-01;cid
+28 Doenças circ.pulmonar,outr.form.doenças coração;069 Outras doenças cardíacas;ungrouping;1996-01-01;cid
+29 Doença cerebrovascular;070 Doenças cerebrovasculares;translation;1996-01-01;cid
+30 Outras doenças do aparelho circulatório;072 Rest doenças do aparelho circulatório;ungrouping;1996-01-01;cid
+30 Outras doenças do aparelho circulatório;069 Outras doenças cardíacas;ungrouping;1996-01-01;cid
+300 Aterosclerose;071 Aterosclerose;translation;1996-01-01;cid
+320 Bronquite e bronquiolite agudas;075.1 Bronquiolite;ungrouping;1996-01-01;cid
+320 Bronquite e bronquiolite agudas;075 Out infec agudas das vias aéreas inferiores;ungrouping;1996-01-01;cid
+321 Pneumonia;074 Pneumonia;translation;1996-01-01;cid
+322 Gripe;073 Influenza (gripe);translation;1996-01-01;cid
+323 Bronquite, crônica e ñ esp.,enfisema e asma;076.1 Asma;ungrouping;1996-01-01;cid
+323 Bronquite, crônica e ñ esp.,enfisema e asma;076 Doenças crônicas das vias aéreas inferiores;ungrouping;1996-01-01;cid
+326.1 Pneumoconiose e cert doenç dev.agent.ext.;077 Restante  doenças do aparelho respiratório;grouping;1996-01-01;cid
+326.2 Pneumonite devida a sólidos e líquidos;077 Restante  doenças do aparelho respiratório;grouping;1996-01-01;cid
+33-34 Doenças do aparelho digestivo;082 Rest doenças do aparelho digestivo;ungrouping;1996-01-01;cid
+33-34 Doenças do aparelho digestivo;079 Peritonite;ungrouping;1996-01-01;cid
+33-34 Doenças do aparelho digestivo;081 Colecistite;ungrouping;1996-01-01;cid
+33-34 Doenças do aparelho digestivo;078-082 DOENÇAS DO APARELHO DIGESTIVO;ungrouping;1996-01-01;cid
+341 Úlcera do estômago e do duodeno;078 Úlcera gástrica, duodenal e péptica;translation;1996-01-01;cid
+342 Apendicite;082 Rest doenças do aparelho digestivo;grouping;1996-01-01;cid
+343 Hérnia da cavidade abdominal;082 Rest doenças do aparelho digestivo;grouping;1996-01-01;cid
+344 Obstrução intestinal sem menção de hérnia;082 Rest doenças do aparelho digestivo;grouping;1996-01-01;cid
+347 Doença crônica do fígado e cirrose;080 Doenças do fígado;translation;1996-01-01;cid
+35 Doenças do aparelho urinário;087 Rest doenças do aparelho geniturinário;ungrouping;1996-01-01;cid
+35 Doenças do aparelho urinário;085 D glomerulares e d renais túbulo-interstic;ungrouping;1996-01-01;cid
+350 Nefrite, síndrome nefrótica e nefrose;086 Insuficiência renal;translation;1996-01-01;cid
+36 Doenças dos órgãos genitais masculinos;087 Rest doenças do aparelho geniturinário;grouping;1996-01-01;cid
+360 Hiperplasia da próstata;087 Rest doenças do aparelho geniturinário;grouping;1996-01-01;cid
+37 Doenças dos órgãos genitais femininos;087 Rest doenças do aparelho geniturinário;grouping;1996-01-01;cid
+38 Aborto;088 Gravidez que termina em aborto;translation;1996-01-01;cid
+39 Causas obstétricas diretas;089 Outras causas obstétricas diretas;translation;1996-01-01;cid
+40 Causas obstétricas indiretas;090 Causas obstétricas indiretas;translation;1996-01-01;cid
+42 Doenças da pele e do tecido celular subcutâneo;083 DOENÇAS DA PELE E TECIDO SUBCUTÂNEO;translation;1996-01-01;cid
+43 Doenças do sist.osteomuscular e tec.conjuntivo;084 DOENÇAS SIST OSTEOMUSC E TECIDO CONJUNTIVO;translation;1996-01-01;cid
+44 Anomalias congênitas;100 Rest de malf cong, deform e anomal Cromoss;ungrouping;1996-01-01;cid
+44 Anomalias congênitas;098-100 MALF CONGÊN, DEFORM E ANOMAL CROMOSSÔMICAS;ungrouping;1996-01-01;cid
+440-441 Anomalias congênitas do sistema nervoso;098 Malformações congênitas do sistema nervoso;translation;1996-01-01;cid
+442 Anomalias congên coração e sist. circulat;099 Malf congênitas do aparelho circulatório;translation;1996-01-01;cid
+443 Fissura abóbaba palatina e lábio leporino;098-100 MALF CONGÊN, DEFORM E ANOMAL CROMOSSÔMICAS;grouping;1996-01-01;cid
+45 Algumas afecções originadas período perinatal;093-097 ALG AFECÇÕES ORIGIN NO PERÍODO PERINATAL;ungrouping;1996-01-01;cid
+45 Algumas afecções originadas período perinatal;097 Rest afec originadas no período perinatal;ungrouping;1996-01-01;cid
+45 Algumas afecções originadas período perinatal;094 Transt relac duração gestação e cresc fetal;ungrouping;1996-01-01;cid
+452 Cresc.fetal retard, má nutr.fetal e premat.;093 Feto e recemnasc afet fat mat e compl grav;translation;1996-01-01;cid
+453 Trauma de parto;095 Traumatismo de parto;translation;1996-01-01;cid
+454 Hipóxia,asfixia ao nascer,outr.afecç.resp.;096 Trans resp e cardiovas espec per perinatal;translation;1996-01-01;cid
+455 Doença hemolítica do feto ou recém-nascido;097 Rest afec originadas no período perinatal;grouping;1996-01-01;cid
+456 Tétano neonatal;097 Rest afec originadas no período perinatal;grouping;1996-01-01;cid
+46 Sinais, sintomas e afecções mal definidas;102 Morte sem assistência médica;ungrouping;1996-01-01;cid
+46 Sinais, sintomas e afecções mal definidas;103 Rest sint, sin e ach anorm clín e laborat;ungrouping;1996-01-01;cid
+461 Sintomas relac ao aparelho cardiovascular;097 Rest afec originadas no período perinatal;grouping;1996-01-01;cid
+465 Senilidade sem menção de psicose;101 Senilidade;translation;1996-01-01;cid
+E47 Acidentes de transporte;104 Acidentes de transporte;grouping;1996-01-01;cid
+E48 Enven.acid.e acid.prov.pac.dur.proc.médico;108 Envenen, intoxic por ou expos a subst nociv;translation;1996-01-01;cid
+E50 Quedas acidentais;105 Quedas;translation;1996-01-01;cid
+E51 Acidentes causados por fogo e chama;107 Exposição à fumaça, ao fogo e às chamas;translation;1996-01-01;cid
+E52-E53 Outr.acid.e ef.adv.drogas,medic,subst.bio.;113 Todas as outras causas externas;grouping;1996-01-01;cid
+E54 Suicídios e lesões auto-infligidas;109 Lesões autoprovocadas voluntariamente;translation;1996-01-01;cid
+E55 Homicídios e lesões intencion.por outr.pessoas;110 Agressões;translation;1996-01-01;cid
+E56 Outras violências;113 Todas as outras causas externas;grouping;1996-01-01;cid
+Grão Pará;Grão-Pará;translation;2021-02-18;municipio
+Atílio Vivacqua;Atílio Vivácqua;translation;2020-09-11;municipio
+Amparo de São Francisco;Amparo do São Francisco;translation;2020-07-14;municipio
+Ererê;Ereré;translation;2020-01-21;municipio
+Fortaleza do Tabocão;Tabocão;translation;2019-09-26;municipio
+São Thomé das Letras;São Tomé das Letras;translation;2019-09-23;municipio
+Augusto Severo;Campo Grande;translation;2019-06-12;municipio
+Xavantes;Chavantes;translation;2019-06-11;municipio
+Dona Eusébia;Dona Euzébia;translation;2019-03-19;municipio
+São Luís do Paraitinga;São Luiz do Paraitinga;translation;2017-06-05;municipio
+Trajano de Morais;Trajano de Moraes;translation;2016-11-30;municipio
+Araças;Araçás;translation;2016-09-01;municipio
+Biritiba-Mirim;Biritiba Mirim;translation;2016-09-01;municipio
+Florínia;Florínea;translation;2016-09-01;municipio
+Itaóca;Itaoca;translation;2016-09-01;municipio
+Iuiú;Iuiu;translation;2016-09-01;municipio
+Lauro Muller;Lauro Müller;translation;2016-09-01;municipio
+Muquém de São Francisco;Muquém do São Francisco;translation;2016-09-01;municipio
+Passa-Vinte;Passa Vinte;translation;2016-09-01;municipio
+São Cristovão do Sul;São Cristóvão do Sul;translation;2016-09-01;municipio
+São Vicente Ferrer;São Vicente Férrer;translation;2016-09-01;municipio
+Trajano de Moraes;Trajano de Morais;translation;2016-09-01;municipio
+Restinga Seca;Restinga Sêca;translation;2016-05-13;municipio
+São Luíz do Norte;São Luiz do Norte;translation;2016-05-13;municipio
+Vespasiano Correa;Vespasiano Corrêa;translation;2016-05-13;municipio
+Westfalia;Westfália;translation;2016-05-13;municipio
+Poxoréo;Poxoréu;translation;2015-10-29;municipio
+Quixabá;Quixaba;translation;2015-09-21;municipio
+Itapagé;Itapajé;translation;2015-09-08;municipio
+Moji Mirim;Mogi Mirim;translation;2014-12-16;municipio
+Presidente Juscelino;Serra Caiada;translation;2014-02-25;municipio
+Santa Isabel do Pará;Santa Izabel do Pará;translation;2014-01-01;municipio
+Embu;Embu das Artes;translation;2011-09-06;municipio
+Santarém;Joca Claudino;translation;2010-11-09;municipio
+Brasópolis;Brazópolis;translation;2009-01-12;municipio
+São Valério da Natividade;São Valério;translation;2007-12-14;municipio
+Belém de São Francisco;Belém do São Francisco;translation;2007-04-04;municipio
+Parati;Paraty;translation;2007-03-22;municipio
+Piçarras;Balneário Piçarras;translation;2004-07-20;municipio
+Vila Alta;Alto Paraíso;translation;2004-02-18;municipio
+Presidente Castelo Branco;Presidente Castello Branco;translation;2003-12-22;municipio
+Moji das Cruzes;Mogi das Cruzes;translation;2003-09-09;municipio
+Moji-Mirim;Moji Mirim;translation;2003-09-09;municipio
+Governador Lomanto Júnior;Barro Preto;translation;2003-05-21;municipio
+São Domingos de Pombal;São Domingos;translation;2003-03-17;municipio
+São Miguel de Touros;São Miguel do Gostoso;translation;2001-05-04;municipio
+Itabirinha de Mantena;Itabirinha;translation;2001-01-11;municipio
+Piraçununga;Pirassununga;translation;1999-09-08;municipio
+Piuí;Piumhi;translation;1998-07-15;municipio
+São Miguel D'Oeste;São Miguel do Oeste;translation;1998-05-22;municipio
+Mosquito;Palmeiras do Tocantins;translation;1998-04-02;municipio
+São Bento de Pombal;São Bentinho;translation;1997-12-10;municipio
+Armação de Búzios;Armação dos Búzios;translation;1997-11-10;municipio
+Jamari;Itapuã do Oeste;translation;1997-10-24;municipio
+Santa Cecília do Umbuzeiro;Santa Cecília;translation;1997-06-03;municipio
+Petrônio Portela;Nova Santa Rita;translation;1997-05-21;municipio
+Assis Chateaubriand;Riachão do Bacamarte;translation;1997-05-12;municipio
+Cabo;Cabo de Santo Agostinho;translation;1994-05-19;municipio
+Cacaieiros;Novo Horizonte do Oeste;translation;1994-01-11;municipio
+Vila Nova do Mamoré;Nova Mamoré;translation;1993-12-17;municipio
+Amapari;Pedra Branca do Amapari;translation;1993-12-06;municipio
+Água Branca do Amapari;Serra do Navio;translation;1993-06-22;municipio
+São Manoel;São Manoel do Paraná;translation;1993-05-05;municipio
+Brochier do Maratá;Brochier;translation;1993-04-22;municipio
+Santa Rosa;Santa Rosa do Purus;translation;1992-12-09;municipio
+Tunas;Tunas do Paraná;translation;1992-12-07;municipio
+Vila Branca;Doutor Ulysses;translation;1992-12-07;municipio
+São João;São João do Oeste;translation;1992-10-06;municipio
+Barra do Sul;Balneário Barra do Sul;translation;1992-05-17;municipio
+Boqueirão dos Cochos;Igaracy;translation;1992-01-07;municipio
