@@ -1,6 +1,7 @@
 import ast
 import json
 from datetime import datetime
+from mellow_cli.session import parse_years
 
 
 def parse_dict(text):
@@ -36,11 +37,19 @@ class Repl:
             self.session.insert(payload.strip(), datetime.strptime(date.strip(), "%Y-%m-%d"))
             return "inserted 1"
         if verb == "load":
+            # load <folder> [date_field] [--years 1988-2003] [--index cid,municipio,UF]
             parts = rest.split()
-            folder = parts[0]
-            date_field = parts[1] if len(parts) > 1 else "RefDate"
-            self.session.load_csv(folder, date_field=date_field)
-            return f"loaded {folder}"
+            folder, date_field, years, index = parts[0], "RefDate", None, []
+            i = 1
+            while i < len(parts):
+                if parts[i] == "--years":
+                    years, i = parse_years(parts[i + 1]), i + 2
+                elif parts[i] == "--index":
+                    index, i = [f for f in parts[i + 1].split(",") if f], i + 2
+                else:
+                    date_field, i = parts[i], i + 1
+            loaded = self.session.load_csv(folder, date_field=date_field, years=years, index=index)
+            return f"loaded {loaded} file(s) from {folder}"
         if verb == "operations":
             self.session.apply_operations_csv(rest)
             return f"applied operations from {rest}"

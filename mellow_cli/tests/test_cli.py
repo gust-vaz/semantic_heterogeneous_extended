@@ -77,3 +77,20 @@ def test_a_refused_session_is_an_error_message_not_a_traceback(monkeypatch, caps
     rc = cli.main(["status", "--mongo-uri", "mongodb://x:1", "--db", "d", "--read-node", "27018"])
     assert rc == 1
     assert "no secondaries" in capsys.readouterr().err
+
+
+def test_load_passes_the_year_window_and_the_indexes(monkeypatch, capsys):
+    import mellow_cli.__main__ as cli
+    seen = {}
+
+    class FakeSession:
+        def load_csv(self, folder, **kw):
+            seen.update(kw, folder=folder)
+            return 16
+    monkeypatch.setattr(cli, "_make_session", lambda args: FakeSession())
+    rc = cli.main(["load", "--mongo-uri", "mongodb://x:1", "--db", "d", "src",
+                   "--years", "1988-2003", "--index", "cid,municipio,UF"])
+    assert rc == 0
+    assert seen == {"folder": "src", "date_field": "RefDate", "years": (1988, 2003),
+                    "index": ["cid", "municipio", "UF"]}
+    assert "16 file(s)" in capsys.readouterr().out

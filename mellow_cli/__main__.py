@@ -1,7 +1,7 @@
 import argparse
 import sys
 from datetime import datetime
-from mellow_cli.session import MellowSession
+from mellow_cli.session import MellowSession, parse_years
 from mellow_cli.deployment import DEPLOYMENTS, Deployment, node_uri
 from mellow_cli.repl import Repl, parse_dict
 
@@ -54,6 +54,10 @@ def build_parser():
     _add_conn_args(sp)
     sp.add_argument("folder")
     sp.add_argument("--date-field", default="RefDate")
+    sp.add_argument("--years", default=None,
+                    help="only the files of these years, e.g. 1988-2003 (the name's last _ part)")
+    sp.add_argument("--index", default="",
+                    help="comma-separated fields to index after loading, e.g. cid,municipio,UF")
 
     sp = sub.add_parser("operations")
     _add_conn_args(sp)
@@ -120,8 +124,10 @@ def _main(argv=None):
     elif args.command == "count":
         print(session.count(parse_dict(args.query)))
     elif args.command == "load":
-        session.load_csv(args.folder, date_field=args.date_field)
-        print("load complete")
+        loaded = session.load_csv(args.folder, date_field=args.date_field,
+                                  years=parse_years(args.years) if args.years else None,
+                                  index=[f for f in args.index.split(",") if f])
+        print(f"load complete: {loaded} file(s)")
     elif args.command == "operations":
         session.apply_operations_csv(args.file)
         print("operations applied")
