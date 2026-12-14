@@ -56,19 +56,20 @@ if [ -n "$PROJECT" ] && [ "$PROJECT" != "(unset)" ]; then
   fi
 fi
 
+# Whether the account can ever run the deployment, by quota limits (what is in use
+# right now is provision.sh's concern). Only the control VM has an external IP;
+# Cloud NAT takes one more, shared by every cluster.
 if [ -n "$DEPLOYMENT" ]; then
-  nodes="$(data_count_for "$DEPLOYMENT")"
-  needed=$((4 + nodes * 2))   # e2-standard-4 control + e2-highcpu-2 data VMs (2 vCPU each)
-  quota="$(gcloud compute regions describe "$GCP_REGION" \
-             --flatten="quotas[]" \
-             --format="csv[no-heading](quotas.metric,quotas.limit)" 2>/dev/null \
-             | awk -F, '$1=="CPUS"{print $2}')"
-  quota="${quota%.*}"
-  if [ -n "$quota" ] && [ "$quota" -ge "$needed" ] 2>/dev/null; then
-    pass "vCPU quota ($quota >= $needed for $DEPLOYMENT)"
-  else
-    fail "vCPU quota" "Need $needed CPUS in $GCP_REGION (have ${quota:-0}); request an increase."
-  fi
+  cpus="$(e2_cpus_for "$DEPLOYMENT")"
+  for check in "CPUS $cpus" "E2_CPUS $cpus" "IN_USE_ADDRESSES 2"; do
+    set -- $check
+    limit="$(quota_of "$1" limit)"
+    if [ -n "$limit" ] && [ "$limit" -ge "$2" ] 2>/dev/null; then
+      pass "$1 quota ($limit >= $2 for $DEPLOYMENT)"
+    else
+      fail "$1 quota" "Need $2 $1 in $GCP_REGION (limit ${limit:-0}); request an increase."
+    fi
+  done
 fi
 
 echo

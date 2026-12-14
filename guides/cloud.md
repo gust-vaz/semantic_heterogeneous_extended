@@ -59,15 +59,18 @@ Signing in and linking billing cannot be automated; do these once:
    gcloud config set project <PROJECT_ID>
    gcloud billing projects link <PROJECT_ID> --billing-account <ACCOUNT_ID>
    ```
-4. **Set your repository in `deploy/gcp/config.env`:** `REPO_URL` is what the control VM
-   clones. `AUTHOR_IP` restricts SSH to you; leave it empty and `provision.sh` looks up
-   your public IPv4.
+4. **Set your repository in `deploy/gcp/config.env`:** `REPO_URL` and `REPO_BRANCH`
+   (default `master`) are what the control VM clones; `campaign.py` overrides the
+   branch with its `--branch`. `AUTHOR_IP` restricts SSH to you; leave it empty and
+   `provision.sh` looks up your public IPv4.
 5. **Run preflight and fix every FAIL:**
    ```bash
    ./deploy/gcp/preflight.sh --deployment sh7
    ```
-   It checks `gcloud`, authentication, the project, billing, the Compute API and the
-   vCPU quota for the deployment. `provision.sh` refuses to run while any check fails.
+   It checks `gcloud`, authentication, the project, billing, the Compute API and whether
+   the quota limits (`CPUS`, `E2_CPUS`, `IN_USE_ADDRESSES`) can ever hold the deployment.
+   `provision.sh` checks the same quotas against what is free right now, so a cluster that
+   is already running counts, and stops before creating anything if one falls short.
 
 The control VM clones the repository from `REPO_URL`, so the commit you benchmark must be
 pushed.

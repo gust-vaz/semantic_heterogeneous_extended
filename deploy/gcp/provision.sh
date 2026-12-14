@@ -27,19 +27,21 @@ if [ "$KIND" = shard ]; then DATA_MACHINE="$SHARD_MACHINE"; else DATA_MACHINE="$
 
 run() { if [ "$DRY_RUN" -eq 1 ]; then echo "+ $*"; else "$@"; fi; }
 
-# Quota guard (skipped in dry-run, where no gcloud values are real).
 if [ "$DRY_RUN" -eq 0 ]; then
-  needed=$((4 + DATA_COUNT * 2))
-  quota="$(gcloud compute regions describe "$GCP_REGION" \
-            --flatten="quotas[]" \
-            --format="csv[no-heading](quotas.metric,quotas.limit)" 2>/dev/null \
-            | awk -F, '$1=="CPUS"{print $2}')"
-  quota="${quota%.*}"
-  if ! { [ -n "$quota" ] && [ "$quota" -ge "$needed" ] 2>/dev/null; }; then
-    echo "ERROR: vCPU quota in $GCP_REGION is ${quota:-0}, need $needed for $DEPLOYMENT." >&2
-    echo "Request a quota increase or provision a smaller deployment first." >&2
-    exit 1
-  fi
+  cpus="$(e2_cpus_for "$DEPLOYMENT")"
+  ips=1
+  gcloud compute routers describe "${NAME_PREFIX}-router" --region="$GCP_REGION" \
+    >/dev/null 2>&1 || ips=2
+  for check in "CPUS $cpus" "E2_CPUS $cpus" "IN_USE_ADDRESSES $ips"; do
+    set -- $check
+    limit="$(quota_of "$1" limit)"; used="$(quota_of "$1" usage)"
+    free=$(( ${limit:-0} - ${used:-0} ))
+    if [ -z "$limit" ] || [ "$free" -lt "$2" ]; then
+      echo "ERROR: $1 in $GCP_REGION has ${free} free (limit ${limit:-0}), need $2 for $DEPLOYMENT." >&2
+      echo "Wait for another cluster to finish, or request a quota increase." >&2
+      exit 1
+    fi
+  done
 fi
 
 NET="${NAME_PREFIX}-net"

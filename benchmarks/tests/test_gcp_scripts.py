@@ -252,7 +252,7 @@ def test_provision_refuses_when_quota_is_short(tmp_path):
     stub.write_text(
         "#!/usr/bin/env bash\n"
         'case "$*" in\n'
-        '  *"regions describe"*) echo "CPUS,4.0" ;;\n'   # flatten+csv output
+        '  *"regions describe"*) echo "CPUS,4.0,0.0" ;;\n'   # flatten+csv output
         '  *"auth list"*) echo me@example.com ;;\n'
         '  *"config get-value project"*) echo proj ;;\n'
         '  *) echo "" ;;\n'
@@ -277,7 +277,7 @@ def test_preflight_passes_with_a_ready_account(tmp_path):
         '  *"config get-value project"*) echo proj ;;\n'
         '  *"billing projects describe"*) echo True ;;\n'
         '  *"services list"*) echo compute.googleapis.com ;;\n'
-        '  *"regions describe"*) echo "CPUS,200.0" ;;\n'
+        '  *"regions describe"*) printf "CPUS,200.0,0.0\\nE2_CPUS,24.0,0.0\\nIN_USE_ADDRESSES,8.0,0.0\\n" ;;\n'
         '  *) echo "" ;;\n'
         'esac\n'
         "exit 0\n")
@@ -285,7 +285,64 @@ def test_preflight_passes_with_a_ready_account(tmp_path):
     env = dict(os.environ); env["PATH"] = f"{tmp_path}:{env['PATH']}"
     done = run("preflight.sh", "--deployment", "sh8", env=env)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "vCPU quota (200 >= 20" in done.stdout
+    assert "E2_CPUS quota (24 >= 20" in done.stdout
+
+
+def _quota_stub(tmp_path, quotas, router=True):
+    """A ready gcloud whose region reports `quotas` (metric, limit, usage) lines."""
+    lines = "\\n".join(f"{m},{limit}.0,{used}.0" for m, limit, used in quotas)
+    stub = tmp_path / "gcloud"
+    stub.write_text(
+        "#!/usr/bin/env bash\n"
+        'case "$*" in\n'
+        '  *"auth list"*) echo me@example.com ;;\n'
+        '  *"config get-value project"*) echo proj ;;\n'
+        '  *"billing projects describe"*) echo True ;;\n'
+        '  *"services list"*) echo compute.googleapis.com ;;\n'
+        f'  *"regions describe"*) printf "{lines}\\n" ;;\n'
+        f'  *"routers describe"*) exit {0 if router else 1} ;;\n'
+        '  *) echo "" ;;\n'
+        'esac\nexit 0\n')
+    stub.chmod(0o755)
+    env = dict(os.environ); env["PATH"] = f"{tmp_path}:{env['PATH']}"
+    return env
+
+
+def test_preflight_fails_when_the_e2_quota_cannot_hold_the_cluster(tmp_path):
+    # plenty of CPUS in general, but sh7 needs 18 E2 vCPUs
+    env = _quota_stub(tmp_path, [("CPUS", 200, 0), ("E2_CPUS", 12, 0), ("IN_USE_ADDRESSES", 8, 0)])
+    done = run("preflight.sh", "--deployment", "sh7", env=env)
+    assert done.returncode != 0
+    assert "FAIL  E2_CPUS quota" in done.stdout
+
+
+def test_preflight_needs_two_addresses_for_the_control_and_the_nat(tmp_path):
+    env = _quota_stub(tmp_path, [("CPUS", 200, 0), ("E2_CPUS", 24, 0), ("IN_USE_ADDRESSES", 1, 0)])
+    done = run("preflight.sh", "--deployment", "sh1", env=env)
+    assert done.returncode != 0
+    assert "FAIL  IN_USE_ADDRESSES quota" in done.stdout
+
+
+def test_provision_counts_what_running_clusters_already_use(tmp_path):
+    # sh4 (12 E2 vCPUs) already up: 12 of 24 are free, sh7 needs 18
+    env = _quota_stub(tmp_path, [("CPUS", 200, 12), ("E2_CPUS", 24, 12), ("IN_USE_ADDRESSES", 8, 2)])
+    done = run("provision.sh", "sh7", env=env)
+    assert done.returncode != 0
+    assert "E2_CPUS" in done.stderr
+    assert "instances create" not in done.stdout
+
+
+def test_provision_needs_an_address_for_the_nat_only_once(tmp_path):
+    # one free address: enough when the NAT already exists, not for the first cluster
+    quotas = [("CPUS", 200, 0), ("E2_CPUS", 24, 0), ("IN_USE_ADDRESSES", 8, 7)]
+    first = run("provision.sh", "sh1", env=_quota_stub(tmp_path, quotas, router=False))
+    assert first.returncode != 0
+    assert "IN_USE_ADDRESSES" in first.stderr
+
+
+def test_the_default_branch_is_master():
+    done = sourced('echo "$REPO_BRANCH"')
+    assert done.stdout.strip() == "master"
 
 
 def test_init_cluster_dry_run_collects_ips_and_runs_the_init(tmp_path):
@@ -486,14 +543,14 @@ def test_preflight_quota_for_single(tmp_path):
         '  *"config get-value project"*) echo proj ;;\n'
         '  *"billing projects describe"*) echo True ;;\n'
         '  *"services list"*) echo compute.googleapis.com ;;\n'
-        '  *"regions describe"*) echo "CPUS,200.0" ;;\n'
+        '  *"regions describe"*) printf "CPUS,200.0,0.0\\nE2_CPUS,24.0,0.0\\nIN_USE_ADDRESSES,8.0,0.0\\n" ;;\n'
         '  *) echo "" ;;\n'
         'esac\nexit 0\n')
     stub.chmod(0o755)
     env = dict(os.environ); env["PATH"] = f"{tmp_path}:{env['PATH']}"
     done = run("preflight.sh", "--deployment", "single", env=env)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "vCPU quota (200 >= 6" in done.stdout   # 4 + 1*2
+    assert "E2_CPUS quota (24 >= 6" in done.stdout   # 4 + 1*2
 
 
 def test_preflight_quota_for_a_replica_set(tmp_path):
@@ -505,14 +562,14 @@ def test_preflight_quota_for_a_replica_set(tmp_path):
         '  *"config get-value project"*) echo proj ;;\n'
         '  *"billing projects describe"*) echo True ;;\n'
         '  *"services list"*) echo compute.googleapis.com ;;\n'
-        '  *"regions describe"*) echo "CPUS,200.0" ;;\n'
+        '  *"regions describe"*) printf "CPUS,200.0,0.0\\nE2_CPUS,24.0,0.0\\nIN_USE_ADDRESSES,8.0,0.0\\n" ;;\n'
         '  *) echo "" ;;\n'
         'esac\nexit 0\n')
     stub.chmod(0o755)
     env = dict(os.environ); env["PATH"] = f"{tmp_path}:{env['PATH']}"
     done = run("preflight.sh", "--deployment", "rs5", env=env)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "vCPU quota (200 >= 14" in done.stdout   # 4 + 5*2
+    assert "E2_CPUS quota (24 >= 14" in done.stdout   # 4 + 5*2
 
 
 def test_run_passes_the_synthetic_corpus_by_default(tmp_path):
