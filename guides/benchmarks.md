@@ -159,7 +159,8 @@ on single-node shards.
 
 `s2` has no sweep of its own: it rides along on `s1`'s core cells, because building a corpus
 is 99% of a cell's cost and `s2` measures a second thing about the state `s1` just created.
-`./shard-bench.sh all` therefore runs `s1 s3 s4 s5`, and `s2`'s rows appear anyway.
+`./shard-bench.sh all` therefore runs `s1 s3 s4 s5`, and `s2`'s rows appear anyway;
+`./shard-bench.sh s2` alone only points you at `s1`.
 
 ### The shard key matrix
 

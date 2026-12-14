@@ -26,7 +26,7 @@ Usage: ./shard-bench.sh <experiment> [options]
 
 Experiments:
   s1    Cost of applying a semantic operation  (default deployments: sh1,sh4,sh7)
-  s2    Cost of rebalancing afterwards         (rides along with s1)
+  s2    Cost of rebalancing afterwards         (written by s1's run; nothing to run alone)
   s3    Targeted queries vs broadcast          (default deployments: sh1,sh4,sh7)
   s4    Strategy crossover across scale        (default deployments: sh1,sh4,sh7)
   s5    The price of being schemaless          (default deployments: sh1,sh4,sh7)
@@ -35,8 +35,9 @@ Experiments:
 Options:
   --profile <smoke|small|medium|full>
                                  Sizing profile (default: medium)
-  --deployments <csv>            Override the sweep, e.g. sh4,sh7
-  --corpus <synthetic|real>      Data source (default: synthetic)
+  --deployments <csv>            Override the sweep: sh1, sh4, sh7 or sh8, e.g. sh4,sh8
+  --corpus <synthetic|real|real_indexed|real_transition>
+                                 Data source (default: synthetic)
   --out <dir>                    Output directory (default: results)
   --chunk-size-mb <n>            Cluster-wide chunk size (default: 1)
   --keep-going                   Continue the sweep after a failing cell
@@ -50,6 +51,7 @@ compose_file_for() {
     sh1) echo "docker-compose.shard1.yml" ;;
     sh4) echo "docker-compose.shard4.yml" ;;
     sh7) echo "docker-compose.shard7.yml" ;;
+    sh8) echo "docker-compose.shard8.yml" ;;
     *)   echo "Unknown deployment '$1'" >&2; return 1 ;;
   esac
 }
@@ -173,6 +175,14 @@ case "$OUT_DIR" in
     exit 2
     ;;
 esac
+
+# s2 has no sweep of its own: its rows are written by s1's run, on s1's cells.
+# Running it alone would bring every cluster up and down and measure nothing.
+if [ "$EXPERIMENT" = "s2" ]; then
+  echo "s2 rides along with s1: its rows are written by './shard-bench.sh s1'." >&2
+  echo "Nothing to run on its own." >&2
+  exit 0
+fi
 
 if [ "$EXPERIMENT" = "all" ]; then
   EXPERIMENTS="s1 s3 s4 s5"

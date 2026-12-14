@@ -55,6 +55,27 @@ def test_an_absolute_out_path_is_refused_before_anything_starts():
     assert "container" in done.stderr
 
 
+def test_every_shard_count_has_a_compose_file():
+    text = _read()
+    for dep, compose in [("sh1", "shard1"), ("sh4", "shard4"), ("sh7", "shard7"), ("sh8", "shard8")]:
+        assert re.search(rf'{dep}\)\s*echo\s+"docker-compose\.{compose}\.yml"', text), dep
+        assert os.path.exists(f"docker-compose.{compose}.yml")
+
+
+def test_s2_alone_runs_nothing_and_points_at_s1():
+    # s2 has no main(): run alone it would bring clusters up and down for nothing
+    done = _run("s2")
+    assert done.returncode == 0
+    assert "s1" in done.stderr
+    assert "starting" not in done.stdout
+
+
+def test_help_lists_every_corpus():
+    out = _run("--help").stdout
+    for corpus in ["synthetic", "real", "real_indexed", "real_transition"]:
+        assert corpus in out
+
+
 def test_every_experiment_sweeps_all_three_shard_counts():
     assert re.search(r's1\|s2\|s3\|s4\|s5\)\s*echo\s+"sh1,sh4,sh7"', _read())
 
